@@ -65,7 +65,9 @@ async function boot() {
   } catch (e) {
     console.error('Wasm init failed', e);
     setEngineStatus('err', 'Engine failed to load');
-    showFatal('Failed to load WebAssembly engine. ' + (e && e.message ? e.message : String(e)));
+    const detail = (e && (e.stack || e.message)) ? (e.stack || e.message) : String(e);
+    showFatal('Failed to load the WebAssembly engine. ' + detail);
+    setMeta('Engine load error: ' + detail);
   }
 }
 
@@ -73,7 +75,10 @@ function showFatal(msg) {
   $('canvas-empty').style.display = 'flex';
   $('canvas-empty').querySelector('.canvas-empty-title').textContent = 'Engine error';
   $('canvas-empty').querySelector('.canvas-empty-sub').textContent = msg;
-  $('btn-sample-2').style.display = 'none';
+  const btn = $('btn-sample-2');
+  btn.style.display = 'inline-block';
+  btn.textContent = 'Retry engine load';
+  btn.onclick = async () => { btn.textContent = 'Retrying...'; try { await boot(); if (state.wasmReady) { btn.textContent = 'Load sample warehouse'; btn.onclick = () => loadSampleFiles(); await loadSampleFiles(); } } catch(_){} };
 }
 
 function refreshFileList() {
