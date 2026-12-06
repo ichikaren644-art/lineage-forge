@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LineageForge — Zero-Backend Data Lineage & Discrete Math Engine</title>
+  <meta name="description" content="Client-side SQL/CSV lineage, DAG analysis, and discrete math profiling. Runs 100% in your browser via Rust + WebAssembly." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+            <circle cx="5" cy="6" r="2" fill="currentColor" opacity="0.9"/>
+            <circle cx="19" cy="6" r="2" fill="currentColor" opacity="0.9"/>
+            <circle cx="12" cy="18" r="2" fill="currentColor" opacity="0.9"/>
+            <circle cx="12" cy="11" r="2" fill="#7cf7c5"/>
+            <path d="M6.7 7.2L10.3 9.8M17.3 7.2L13.7 9.8M12 13v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">LineageForge</div>
+          <div class="brand-tag">Zero-backend lineage & discrete math engine</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="pill" id="engine-status" title="Wasm engine status">
+          <span class="pill-dot" id="engine-dot"></span>
+          <span id="engine-status-text">Loading engine…</span>
+        </div>
+        <button class="btn btn-ghost" id="btn-reset" title="Clear workspace">Reset</button>
+        <a class="btn btn-ghost" href="https://github.com/" id="repo-link" target="_blank" rel="noopener" title="View source on GitHub">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="vertical-align:-2px"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+          <span class="hide-mobile">Source</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="panel panel-left">
+        <div class="panel-section">
+          <div class="section-head">
+            <h2>Workspace</h2>
+            <p class="muted">Drop <span class="mono">.sql</span> and <span class="mono">.csv</span> files. Everything runs locally in your browser.</p>
+          </div>
+
+          <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop SQL or CSV files here">
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 3v12m0 0l4-4m-4 4L8 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </div>
+            <div class="dropzone-main">Drop files here</div>
+            <div class="dropzone-sub">or click to pick <span class="mono">.sql / .csv</span></div>
+            <input type="file" id="file-input" multiple accept=".sql,.csv,.SQL,.CSV,text/plain,text/csv" hidden />
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-primary" id="btn-sample">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="vertical-align:-2px"><path d="M5 12h14M12 5l7 7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Load sample warehouse
+            </button>
+            <label class="toggle" title="Include a deliberately broken SQL model to demo cycle detection">
+              <input type="checkbox" id="toggle-cycle" />
+              <span class="toggle-ui"></span>
+              <span class="toggle-label">Include cycle demo</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head row">
+            <h3>Files</h3>
+            <span class="count-badge" id="file-count">0</span>
+          </div>
+          <ul class="file-list" id="file-list">
+            <li class="file-list-empty" id="file-list-empty">No files loaded yet.</li>
+          </ul>
+        </div>
+
+        <div class="panel-section">
+          <div class="section-head row">
+            <h3>Graph summary</h3>
+          </div>
+          <div class="stats-grid">
+            <div class="stat">
+              <div class="stat-label">Nodes</div>
+              <div class="stat-value" id="stat-nodes">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Edges</div>
+              <div class="stat-value" id="stat-edges">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Stages</div>
+              <div class="stat-value" id="stat-stages">0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Cycles</div>
+              <div class="stat-value" id="stat-cycles">0</div>
+            </div>
+          </div>
+          <div class="meta-line" id="parse-meta">Awaiting input.</div>
+        </div>
+
+        <div class="panel-section panel-section-grow">
+          <div class="section-head row">
+            <h3>Warnings</h3>
+            <span class="count-badge muted-badge" id="warning-count">0</span>
+          </div>
+          <ul class="warnings-list" id="warnings-list">
+            <li class="warnings-empty">No warnings.</li>
+          </ul>
+        </div>
+      </aside>
+
+      <main class="panel panel-center">
+        <div class="canvas-toolbar">
+          <div class="canvas-toolbar-left">
+            <h2>Lineage DAG</h2>
+            <p class="muted">Topological layout (left → right). Click a node to inspect blast radius.</p>
+          </div>
+          <div class="canvas-toolbar-right">
+            <div class="legend">
+              <span class="legend-item"><span class="swatch swatch-up"></span>Upstream</span>
+              <span class="legend-item"><span class="swatch swatch-down"></span>Downstream</span>
+              <span class="legend-item"><span class="swatch swatch-cycle"></span>Cycle</span>
+            </div>
+            <div class="zoom-controls">
+              <button class="btn btn-icon" id="btn-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+              <button class="btn btn-icon" id="btn-zoom-reset" title="Reset view" aria-label="Reset view">⟲</button>
+              <button class="btn btn-icon" id="btn-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="dag-canvas"></canvas>
+          <div class="canvas-empty" id="canvas-empty">
+            <div class="canvas-empty-inner">
+              <div class="canvas-empty-title">No graph yet</div>
+              <div class="canvas-empty-sub">Load the sample warehouse or drop your own <span class="mono">.sql</span> / <span class="mono">.csv</span> files to see lineage, topological stages, and cycle detection.</div>
+              <button class="btn btn-primary" id="btn-sample-2">Load sample warehouse</button>
+            </div>
+          </div>
+          <div class="canvas-hint" id="canvas-hint">Scroll to zoom · drag to pan · click a node to inspect</div>
+        </div>
+        <div class="canvas-footer">
+          <div class="canvas-footer-left">
+            <span class="mono muted" id="selection-summary">No node selected.</span>
+          </div>
+          <div class="canvas-footer-right mono muted" id="hover-summary"></div>
+        </div>
+      </main>
+
+      <aside class="panel panel-right">
+        <div class="panel-section">
+          <div class="section-head">
+            <h2>Inspector</h2>
+            <p class="muted">Discrete math metrics for the selected node.</p>
+          </div>
+          <div class="inspector" id="inspector">
+            <div class="inspector-empty" id="inspector-empty">
+              <div class="inspector-empty-icon">◎</div>
+              <div class="inspector-empty-text">Select a node in the DAG to see its properties, blast radius, and column-level math.</div>
+            </div>
+            <div class="inspector-body" id="inspector-body" style="display:none">
+              <div class="inspector-title-row">
+                <div>
+                  <div class="inspector-label">Node</div>
+                  <div class="inspector-node-name" id="insp-name"></div>
+                </div>
+                <span class="kind-badge" id="insp-kind"></span>
+              </div>
+              <div class="inspector-sub" id="insp-source"></div>
+
+              <div class="divider"></div>
+
+              <div class="metric-grid">
+                <div class="metric">
+                  <div class="metric-label">In-degree</div>
+                  <div class="metric-value" id="insp-in"></div>
+                </div>
+                <div class="metric">
+                  <div class="metric-label">Out-degree</div>
+                  <div class="metric-value" id="insp-out"></div>
+                </div>
+                <div class="metric">
+                  <div class="metric-label">Topo stage</div>
+                  <div class="metric-value" id="insp-stage"></div>
+                </div>
+                <div class="metric">
+                  <div class="metric-label">In cycle</div>
+                  <div class="metric-value" id="insp-cycle"></div>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="section-head row">
+                <h3>Blast radius</h3>
+                <span class="muted small" id="insp-br-summary"></span>
+              </div>
+              <div class="blast-lists">
+                <div class="blast-col">
+                  <div class="blast-col-head up">Upstream</div>
+                  <ul class="blast-list" id="insp-upstream"></ul>
+                </div>
+                <div class="blast-col">
+                  <div class="blast-col-head down">Downstream</div>
+                  <ul class="blast-list" id="insp-downstream"></ul>
+                </div>
+              </div>
+
+              <div class="divider"></div>
+
+              <div class="section-head row">
+                <h3>Columns</h3>
+                <span class="count-badge muted-badge" id="insp-col-count">0</span>
+              </div>
+              <div class="columns-list" id="insp-columns"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section panel-section-grow">
+          <div class="section-head row">
+            <h3>Join suggestions</h3>
+            <span class="count-badge muted-badge" id="join-count">0</span>
+          </div>
+          <p class="muted small" style="margin:0 0 10px 0;">Jaccard similarity across CSV columns (threshold ≥ 0.2). Useful for discovering undocumented join keys.</p>
+          <div class="join-list" id="join-list">
+            <div class="join-empty">No suggestions yet. Load CSVs to compute Jaccard overlaps.</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <footer class="footer">
+      <div class="footer-left">
+        <span class="mono">Rust → Wasm</span>
+        <span class="sep">·</span>
+        <span>Kahn’s topo sort</span>
+        <span class="sep">·</span>
+        <span>Tarjan SCC</span>
+        <span class="sep">·</span>
+        <span>Jaccard / Bloom / HyperLogLog</span>
+      </div>
+      <div class="footer-right muted">
+        100% client-side. Your files never leave the browser.
+      </div>
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+id,name,email,plan,created_at
+1,Alice Johnson,alice@example.com,pro,2025-01-10
+2,Bob Smith,bob@example.com,free,2025-01-12
+3,Cara Lee,cara@example.com,pro,2025-02-01
+4,Diego Patel,diego@example.com,team,2025-02-14
+5,Erin Chen,erin@example.com,free,2025-03-03
+6,Frank Miller,frank@example.com,pro,2025-03-20
+7,Grace Kim,grace@example.com,team,2025-04-02
+8,Hassan Ali,hassan@example.com,free,2025-04-18
