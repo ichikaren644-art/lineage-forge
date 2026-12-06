@@ -1121,25 +1121,47 @@ function bindUI() {
   });
 }
 
+function showErrorBanner(msg) {
+  setMeta(msg);
+  const el = document.getElementById('parse-meta');
+  if (el) { el.style.color = '#f2a6a6'; el.textContent = msg; }
+  console.error('[lineageforge]', msg);
+}
+
+window.addEventListener('error', (e) => {
+  const msg = 'Error: ' + (e && e.message ? e.message : String(e));
+  showErrorBanner(msg);
+});
+window.addEventListener('unhandledrejection', (e) => {
+  const r = e && e.reason;
+  const msg = 'Promise error: ' + (r && (r.stack || r.message) ? (r.stack || r.message) : String(r));
+  showErrorBanner(msg);
+});
+
 async function main() {
   bindUI();
   bindCanvasEvents();
   refreshFileList();
   resizeCanvas();
   setEngineStatus('', 'Loading engine…');
-  renderAll();
+  try { renderAll(); } catch (e) { console.warn('initial render failed', e); }
   await boot();
   if (state.wasmReady) {
-    // Auto-load sample for immediate "wow" on first visit
-    await loadSampleFiles();
+    try {
+      await loadSampleFiles();
+    } catch (e) {
+      const msg = 'Sample load failed: ' + (e && (e.stack || e.message) ? (e.stack || e.message) : String(e));
+      showErrorBanner(msg);
+      setEngineStatus('ok', 'Engine ready (Wasm)');
+    }
   } else {
-    // Keep UI usable; show message but don't crash
     console.error('[lineageforge] engine did not initialize');
   }
 }
 
 main().catch(err => {
   console.error(err);
+  const msg = String(err && (err.stack || err.message) ? (err.stack || err.message) : String(err));
   setEngineStatus('err', 'Engine error');
-  setMeta(String(err && (err.stack || err.message) ? (err.stack || err.message) : String(err)));
+  showErrorBanner(msg);
 });
