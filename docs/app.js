@@ -105,30 +105,33 @@ function showFatal(msg) {
 
 function refreshFileList() {
   const list = $('file-list');
-  const empty = $('file-list-empty');
+  const countEl = $('file-count');
   list.innerHTML = '';
   if (state.files.length === 0) {
-    list.appendChild(empty);
-    empty.style.display = 'block';
-  } else {
-    empty.style.display = 'none';
-    for (const f of state.files) {
-      const li = document.createElement('li');
-      li.className = 'file-item';
-      const k = fileKind(f.name);
-      li.innerHTML = `
-        <div class="file-item-left">
-          <span class="file-kind ${k}">${k}</span>
-          <span class="file-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span class="file-size">${formatBytes(f.content.length)}</span>
-          <button class="file-remove" data-remove="${escapeHtml(f.name)}" title="Remove file">×</button>
-        </div>`;
-      list.appendChild(li);
-    }
+    const li = document.createElement('li');
+    li.className = 'file-list-empty';
+    li.id = 'file-list-empty';
+    li.textContent = 'No files loaded yet.';
+    list.appendChild(li);
+    if (countEl) countEl.textContent = '0';
+    return;
   }
-  $('file-count').textContent = String(state.files.length);
+  for (const f of state.files) {
+    const li = document.createElement('li');
+    li.className = 'file-item';
+    const k = fileKind(f.name);
+    li.innerHTML = `
+      <div class="file-item-left">
+        <span class="file-kind ${k}">${k}</span>
+        <span class="file-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="file-size">${formatBytes(f.content.length)}</span>
+        <button class="file-remove" data-remove="${escapeHtml(f.name)}" title="Remove file">×</button>
+      </div>`;
+    list.appendChild(li);
+  }
+  if (countEl) countEl.textContent = String(state.files.length);
 }
 
 function upsertFiles(newFiles) {
