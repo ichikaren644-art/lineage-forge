@@ -1,0 +1,13 @@
+order_id,user_id,amount,status,order_date
+1001,1,120.50,completed,2025-02-01
+1002,2,35.00,completed,2025-02-03
+1003,1,89.99,completed,2025-02-10
+1004,3,220.00,refunded,2025-02-15
+1005,4,560.00,completed,2025-02-20
+1006,5,15.75,completed,2025-03-01
+1007,2,42.10,completed,2025-03-05
+1008,6,310.00,completed,2025-03-22
+1009,7,99.99,completed,2025-04-05
+1010,8,25.00,cancelled,2025-04-20
+1011,3,75.00,completed,2025-04-22
+1012,4,180.00,completed,2025-04-25
