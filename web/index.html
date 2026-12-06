@@ -42,6 +42,44 @@
     </header>
 
     <div class="workspace">
+      <main class="panel panel-center">
+        <div class="canvas-toolbar">
+          <div class="canvas-toolbar-left">
+            <h2>Lineage DAG</h2>
+            <p class="muted">Topological layout (left → right). Click a node to inspect blast radius.</p>
+          </div>
+          <div class="canvas-toolbar-right">
+            <div class="legend">
+              <span class="legend-item"><span class="swatch swatch-up"></span>Upstream</span>
+              <span class="legend-item"><span class="swatch swatch-down"></span>Downstream</span>
+              <span class="legend-item"><span class="swatch swatch-cycle"></span>Cycle</span>
+            </div>
+            <div class="zoom-controls">
+              <button class="btn btn-icon" id="btn-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+              <button class="btn btn-icon" id="btn-zoom-reset" title="Reset view" aria-label="Reset view">⟲</button>
+              <button class="btn btn-icon" id="btn-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+            </div>
+          </div>
+        </div>
+        <div class="canvas-wrap" id="canvas-wrap">
+          <canvas id="dag-canvas"></canvas>
+          <div class="canvas-empty" id="canvas-empty">
+            <div class="canvas-empty-inner">
+              <div class="canvas-empty-title">No graph yet</div>
+              <div class="canvas-empty-sub">Load the sample warehouse or drop your own <span class="mono">.sql</span> / <span class="mono">.csv</span> files to see lineage, topological stages, and cycle detection.</div>
+              <button class="btn btn-primary" id="btn-sample-2">Load sample warehouse</button>
+            </div>
+          </div>
+          <div class="canvas-hint" id="canvas-hint">Scroll to zoom · drag to pan · click a node to inspect</div>
+        </div>
+        <div class="canvas-footer">
+          <div class="canvas-footer-left">
+            <span class="mono muted" id="selection-summary">No node selected.</span>
+          </div>
+          <div class="canvas-footer-right mono muted" id="hover-summary"></div>
+        </div>
+      </main>
+
       <aside class="panel panel-left">
         <div class="panel-section">
           <div class="section-head">
@@ -116,44 +154,6 @@
           </ul>
         </div>
       </aside>
-
-      <main class="panel panel-center">
-        <div class="canvas-toolbar">
-          <div class="canvas-toolbar-left">
-            <h2>Lineage DAG</h2>
-            <p class="muted">Topological layout (left → right). Click a node to inspect blast radius.</p>
-          </div>
-          <div class="canvas-toolbar-right">
-            <div class="legend">
-              <span class="legend-item"><span class="swatch swatch-up"></span>Upstream</span>
-              <span class="legend-item"><span class="swatch swatch-down"></span>Downstream</span>
-              <span class="legend-item"><span class="swatch swatch-cycle"></span>Cycle</span>
-            </div>
-            <div class="zoom-controls">
-              <button class="btn btn-icon" id="btn-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
-              <button class="btn btn-icon" id="btn-zoom-reset" title="Reset view" aria-label="Reset view">⟲</button>
-              <button class="btn btn-icon" id="btn-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
-            </div>
-          </div>
-        </div>
-        <div class="canvas-wrap" id="canvas-wrap">
-          <canvas id="dag-canvas"></canvas>
-          <div class="canvas-empty" id="canvas-empty">
-            <div class="canvas-empty-inner">
-              <div class="canvas-empty-title">No graph yet</div>
-              <div class="canvas-empty-sub">Load the sample warehouse or drop your own <span class="mono">.sql</span> / <span class="mono">.csv</span> files to see lineage, topological stages, and cycle detection.</div>
-              <button class="btn btn-primary" id="btn-sample-2">Load sample warehouse</button>
-            </div>
-          </div>
-          <div class="canvas-hint" id="canvas-hint">Scroll to zoom · drag to pan · click a node to inspect</div>
-        </div>
-        <div class="canvas-footer">
-          <div class="canvas-footer-left">
-            <span class="mono muted" id="selection-summary">No node selected.</span>
-          </div>
-          <div class="canvas-footer-right mono muted" id="hover-summary"></div>
-        </div>
-      </main>
 
       <aside class="panel panel-right">
         <div class="panel-section">
@@ -254,6 +254,6 @@
     </footer>
   </div>
 
-  <script type="module" src="./app.js?v=5"></script>
+  <script type="module" src="./app.js?v=6"></script>
 </body>
 </html>
