@@ -57,18 +57,40 @@ function kindLabel(kind) {
 }
 
 async function boot() {
+  setEngineStatus('', 'Loading engine…');
+  const errors = [];
+  // Strategy 1: default init (uses import.meta.url)
   try {
     await init();
     state.wasmReady = true;
     setEngineStatus('ok', 'Engine ready (Wasm)');
-    console.log('[lineageforge] wasm ready');
-  } catch (e) {
-    console.error('Wasm init failed', e);
-    setEngineStatus('err', 'Engine failed to load');
-    const detail = (e && (e.stack || e.message)) ? (e.stack || e.message) : String(e);
-    showFatal('Failed to load the WebAssembly engine. ' + detail);
-    setMeta('Engine load error: ' + detail);
+    console.log('[lineageforge] wasm ready (default init)');
+    return;
+  } catch (e1) {
+    const msg = (e1 && (e1.stack || e1.message)) ? (e1.stack || e1.message) : String(e1);
+    console.warn('Default wasm init failed, trying fallback:', e1);
+    errors.push('default: ' + msg);
   }
+  // Strategy 2: fetch bytes manually then init
+  try {
+    const url = new URL('./pkg/lineage_engine_bg.wasm', window.location.href);
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status} ${resp.statusText} for ${url}`);
+    const bytes = await resp.arrayBuffer();
+    await init({ module_or_path: bytes });
+    state.wasmReady = true;
+    setEngineStatus('ok', 'Engine ready (Wasm)');
+    console.log('[lineageforge] wasm ready (bytes fallback)');
+    return;
+  } catch (e2) {
+    const msg = (e2 && (e2.stack || e2.message)) ? (e2.stack || e2.message) : String(e2);
+    console.warn('Fallback wasm init failed:', e2);
+    errors.push('fallback: ' + msg);
+  }
+  const detail = errors.join(' | ');
+  setEngineStatus('err', 'Engine failed to load');
+  showFatal('Failed to load the WebAssembly engine. ' + detail);
+  setMeta('Engine load error: ' + detail);
 }
 
 function showFatal(msg) {
@@ -1105,14 +1127,19 @@ async function main() {
   refreshFileList();
   resizeCanvas();
   setEngineStatus('', 'Loading engine…');
-  await boot();
   renderAll();
-  // Auto-load sample for immediate "wow" on first visit
-  await loadSampleFiles();
+  await boot();
+  if (state.wasmReady) {
+    // Auto-load sample for immediate "wow" on first visit
+    await loadSampleFiles();
+  } else {
+    // Keep UI usable; show message but don't crash
+    console.error('[lineageforge] engine did not initialize');
+  }
 }
 
 main().catch(err => {
   console.error(err);
   setEngineStatus('err', 'Engine error');
-  setMeta(String(err));
+  setMeta(String(err && (err.stack || err.message) ? (err.stack || err.message) : String(err)));
 });
