@@ -171,9 +171,21 @@
         </div>
       </aside>
 
-      <aside class="panel panel-right">
-        <div class="panel-section">
-          <div class="section-head">
+      <div class="sheet-backdrop" id="sheet-backdrop" aria-hidden="true"></div>
+      <aside class="panel panel-right inspector-sheet-panel" id="inspector-panel" aria-label="Inspector">
+        <div class="sheet-handle-area" id="sheet-handle" aria-label="Inspector sheet handle">
+          <span class="sheet-handle"></span>
+        </div>
+        <div class="sheet-topbar">
+          <div class="sheet-topbar-left">
+            <span class="sheet-topbar-title">Inspector</span>
+            <span class="sheet-topbar-sub muted small" id="sheet-node-name">Select a node</span>
+          </div>
+          <button class="btn btn-icon sheet-close-btn" id="btn-close-inspector" aria-label="Close inspector" title="Close">×</button>
+        </div>
+
+        <div class="panel-section inspector-main-section">
+          <div class="section-head inspector-desktop-head">
             <h2>Inspector</h2>
             <p class="muted">Discrete math metrics for the selected node.</p>
           </div>
@@ -241,7 +253,7 @@
           </div>
         </div>
 
-        <div class="panel-section panel-section-grow">
+        <div class="panel-section panel-section-grow inspector-joins-section">
           <div class="section-head row">
             <h3>Join suggestions</h3>
             <span class="count-badge muted-badge" id="join-count">0</span>
@@ -270,6 +282,6 @@
     </footer>
   </div>
 
-  <script type="module" src="./app.js?v=12"></script>
+  <script type="module" src="./app.js?v=13"></script>
 </body>
 </html>

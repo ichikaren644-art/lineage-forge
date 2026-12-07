@@ -523,6 +523,44 @@ body {
   text-align: center;
   color: var(--text-muted);
 }
+
+.sheet-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(5, 8, 12, 0.45);
+  z-index: 60;
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+.sheet-backdrop.visible {
+  display: block;
+  opacity: 1;
+}
+.sheet-handle-area {
+  display: none;
+}
+.sheet-handle {
+  display: block;
+  width: 42px;
+  height: 5px;
+  border-radius: 999px;
+  background: #4a5867;
+  margin: 0 auto;
+}
+.sheet-topbar {
+  display: none;
+}
+.sheet-close-btn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0;
+  display: none;
+}
+.inspector-main-section { padding-top: 16px; }
 .inspector-empty-icon {
   font-size: 28px;
   color: #4a5f73;
@@ -630,7 +668,7 @@ body {
     display: flex;
     flex-direction: column;
   }
-  .panel-center, .panel-left, .panel-right {
+  .panel-center, .panel-left {
     width: 100%;
     min-width: 0;
     border-left: none;
@@ -656,6 +694,61 @@ body {
   .mobile-pick { display: block; margin: 4px 0 2px; }
   .btn-row { align-items: stretch; }
   .btn-row .btn { flex: 1; justify-content: center; }
+
+  /* Step 6: inspector as bottom sheet on phones */
+  .inspector-sheet-panel {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: auto;
+    width: 100%;
+    max-height: min(78vh, 760px);
+    background: var(--bg-elev);
+    border-top: 1px solid var(--line-strong);
+    border-left: none;
+    border-right: none;
+    border-radius: 14px 14px 0 0;
+    box-shadow: 0 -8px 28px rgba(0,0,0,0.45);
+    z-index: 70;
+    transform: translateY(105%);
+    transition: transform 0.2s ease;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding-bottom: 10px;
+  }
+  .inspector-sheet-panel.sheet-open {
+    transform: translateY(0);
+  }
+  .sheet-handle-area {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 10px 0 2px 0;
+    cursor: grab;
+    touch-action: none;
+  }
+  .sheet-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 4px 16px 10px 16px;
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    background: var(--bg-elev);
+    z-index: 2;
+  }
+  .sheet-topbar-left { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .sheet-topbar-title { font-size: 13px; font-weight: 600; color: #f0f4f8; }
+  .sheet-topbar-sub { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 62vw; }
+  .sheet-close-btn { display: inline-grid; }
+  .inspector-desktop-head { display: none; }
+  .inspector-main-section { padding-top: 14px; }
+  .columns-list { max-height: none; }
+  .join-list { max-height: none; }
+  .blast-list { max-height: 160px; }
 }
 
 @media (min-width: 900px) {

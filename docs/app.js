@@ -12,6 +12,7 @@ const state = {
   edgeLayout: [],
   wasmReady: false,
   filesExpanded: false,
+  inspectorSheetOpen: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -690,6 +691,7 @@ function bindCanvasEvents() {
       renderInspector();
       draw();
       updateSelectionSummary();
+      syncInspectorSheetForSelection();
     } else {
       state.isPanning = true;
       state.panStart = { x: e.clientX, y: e.clientY, tx: state.transform.x, ty: state.transform.y };
@@ -769,6 +771,7 @@ function bindCanvasEvents() {
       renderInspector();
       draw();
       updateSelectionSummary();
+      syncInspectorSheetForSelection();
     } else {
       touchStart = { x: t.clientX, y: t.clientY, tx: state.transform.x, ty: state.transform.y };
     }
@@ -857,15 +860,47 @@ function fitView() {
   draw();
 }
 
+function isMobileSheetMode() {
+  return window.matchMedia('(max-width: 899px)').matches;
+}
+
+function openInspectorSheet() {
+  const panel = $('inspector-panel');
+  const backdrop = $('sheet-backdrop');
+  if (!panel || !backdrop) return;
+  state.inspectorSheetOpen = true;
+  panel.classList.add('sheet-open');
+  backdrop.classList.add('visible');
+  backdrop.setAttribute('aria-hidden', 'false');
+}
+
+function closeInspectorSheet() {
+  const panel = $('inspector-panel');
+  const backdrop = $('sheet-backdrop');
+  if (!panel || !backdrop) return;
+  state.inspectorSheetOpen = false;
+  panel.classList.remove('sheet-open');
+  panel.style.transform = '';
+  backdrop.classList.remove('visible');
+  backdrop.setAttribute('aria-hidden', 'true');
+}
+
+function syncInspectorSheetForSelection() {
+  if (state.selectedNodeId && isMobileSheetMode()) openInspectorSheet();
+}
+
 function updateSelectionSummary() {
   const a = getAnalysis();
   const sel = state.selectedNodeId;
+  const sheetName = $('sheet-node-name');
   if (!a || !sel) {
     $('selection-summary').textContent = 'No node selected.';
+    if (sheetName) sheetName.textContent = 'Select a node';
     return;
   }
   const blast = getBlastSets();
   $('selection-summary').textContent = `Selected: ${sel}  ·  upstream ${blast.up.size}  ·  downstream ${blast.down.size}`;
+  if (sheetName) sheetName.textContent = sel;
 }
 
 function updateHoverSummary() {
@@ -1021,7 +1056,7 @@ function renderInspector() {
     const li = document.createElement('li');
     li.className = 'blast-item';
     li.innerHTML = `<span class="blast-id">${escapeHtml(item.id)}</span><span class="blast-hop">h${item.distance}</span>`;
-    li.addEventListener('click', () => { state.selectedNodeId = item.id; renderInspector(); draw(); updateSelectionSummary(); });
+    li.addEventListener('click', () => { state.selectedNodeId = item.id; renderInspector(); draw(); updateSelectionSummary(); syncInspectorSheetForSelection(); });
     upList.appendChild(li);
   }
 
@@ -1032,7 +1067,7 @@ function renderInspector() {
     const li = document.createElement('li');
     li.className = 'blast-item';
     li.innerHTML = `<span class="blast-id">${escapeHtml(item.id)}</span><span class="blast-hop">h${item.distance}</span>`;
-    li.addEventListener('click', () => { state.selectedNodeId = item.id; renderInspector(); draw(); updateSelectionSummary(); });
+    li.addEventListener('click', () => { state.selectedNodeId = item.id; renderInspector(); draw(); updateSelectionSummary(); syncInspectorSheetForSelection(); });
     downList.appendChild(li);
   }
 
@@ -1173,6 +1208,9 @@ async function loadSampleFiles() {
     renderInspector();
     updateSelectionSummary();
     draw();
+    syncInspectorSheetForSelection();
+  } else if (state.selectedNodeId) {
+    syncInspectorSheetForSelection();
   }
 }
 
@@ -1248,6 +1286,53 @@ function bindUI() {
     });
     document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.menu-wrap')) closeMenu(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
+  }
+
+  // Step 6: inspector bottom sheet (mobile)
+  const backdrop = $('sheet-backdrop');
+  const closeBtn = $('btn-close-inspector');
+  const handle = $('sheet-handle');
+  const panel = $('inspector-panel');
+  if (backdrop) backdrop.addEventListener('click', closeInspectorSheet);
+  if (closeBtn) closeBtn.addEventListener('click', closeInspectorSheet);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && state.inspectorSheetOpen) closeInspectorSheet();
+  });
+  window.addEventListener('resize', () => {
+    if (!isMobileSheetMode()) {
+      // Desktop: sheet state/transform should not affect inline panel.
+      const p = $('inspector-panel');
+      const b = $('sheet-backdrop');
+      if (p) p.style.transform = '';
+      if (b) { b.classList.remove('visible'); b.setAttribute('aria-hidden', 'true'); }
+      state.inspectorSheetOpen = false;
+    }
+  });
+
+  // Drag handle down to close
+  if (handle && panel) {
+    let drag = null;
+    const onStart = (y) => { drag = { startY: y, dy: 0 }; panel.style.transition = 'none'; };
+    const onMove = (y) => {
+      if (!drag) return;
+      drag.dy = Math.max(0, y - drag.startY);
+      panel.style.transform = `translateY(${drag.dy}px)`;
+    };
+    const onEnd = () => {
+      if (!drag) return;
+      const shouldClose = drag.dy > 80;
+      panel.style.transition = '';
+      panel.style.transform = '';
+      drag = null;
+      if (shouldClose) closeInspectorSheet();
+    };
+    handle.addEventListener('touchstart', (e) => { if (e.touches.length === 1) onStart(e.touches[0].clientY); }, { passive: true });
+    handle.addEventListener('touchmove', (e) => { if (drag && e.touches.length === 1) { onMove(e.touches[0].clientY); e.preventDefault(); } }, { passive: false });
+    handle.addEventListener('touchend', onEnd);
+    // mouse fallback (desktop devtools testing)
+    handle.addEventListener('mousedown', (e) => { onStart(e.clientY); e.preventDefault(); });
+    window.addEventListener('mousemove', (e) => { if (drag) onMove(e.clientY); });
+    window.addEventListener('mouseup', () => { if (drag) onEnd(); });
   }
 
   window.addEventListener('resize', () => {
