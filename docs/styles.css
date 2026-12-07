@@ -75,21 +75,19 @@ body {
   letter-spacing: 0.01em;
   white-space: nowrap;
 }
-.topbar-actions { display: flex; align-items: center; gap: 10px; }
+.topbar-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 
-.pill {
+.engine-status {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 7px 12px;
-  background: var(--bg-elev);
-  border: 1px solid var(--line);
-  border-radius: 999px;
+  padding: 4px 2px;
   font-size: 12px;
   font-family: var(--mono);
   color: var(--text-muted);
   white-space: nowrap;
 }
+.engine-status-text { color: var(--text-muted); }
 .pill-dot {
   width: 8px; height: 8px;
   border-radius: 50%;
@@ -99,6 +97,47 @@ body {
 }
 .pill-dot.ok { background: var(--accent); box-shadow: 0 0 0 3px rgba(124,247,197,0.12); }
 .pill-dot.err { background: var(--red); box-shadow: 0 0 0 3px rgba(255,107,122,0.12); }
+
+.menu-wrap { position: relative; }
+.menu-btn {
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+  line-height: 1;
+  padding: 0;
+  border-radius: 8px;
+}
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 180px;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 6px;
+  z-index: 40;
+}
+.menu[hidden] { display: none !important; }
+.menu-item {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 10px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.menu-item:hover, .menu-item:focus-visible {
+  background: var(--bg-elev-3);
+  outline: none;
+}
 
 /* Buttons */
 .btn {
@@ -568,9 +607,12 @@ body {
   }
   .panel-center { min-height: auto; }
   .canvas-wrap { min-height: 60vh; height: 60vh; }
-  .topbar { padding: 12px 14px; flex-wrap: wrap; }
+  .topbar { padding: 10px 14px; gap: 10px; }
+  .brand-mark { width: 34px; height: 34px; }
+  .brand-name { font-size: 17px; }
   .brand-tag { display: none; }
-  .topbar-actions { width: 100%; justify-content: space-between; }
+  .topbar-actions { gap: 8px; margin-left: auto; }
+  .engine-status-text { font-size: 12px; }
   .canvas-toolbar { flex-direction: column; align-items: flex-start; }
   .canvas-toolbar-right { width: 100%; justify-content: space-between; }
   .stats-grid { grid-template-columns: repeat(4, 1fr); }

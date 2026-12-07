@@ -21,8 +21,19 @@ const wrap = $('canvas-wrap');
 
 function setEngineStatus(kind, text) {
   const dot = $('engine-dot');
+  const label = $('engine-status-text');
   dot.className = 'pill-dot ' + (kind || '');
-  $('engine-status-text').textContent = text;
+  // Step 4: show a compact status ("Ready" when wasm is up).
+  if (kind === 'ok') {
+    label.textContent = 'Ready';
+    $('engine-status').title = text || 'Engine ready';
+  } else if (kind === 'err') {
+    label.textContent = 'Error';
+    $('engine-status').title = text || 'Engine error';
+  } else {
+    label.textContent = 'Loading…';
+    $('engine-status').title = text || 'Loading engine';
+  }
 }
 
 function escapeHtml(s) {
@@ -1137,6 +1148,21 @@ function bindUI() {
       state.filesExpanded = !state.filesExpanded;
       refreshFileList();
     });
+  }
+
+  // Step 4: topbar menu (Reset/Source)
+  const menuBtn = $('btn-menu');
+  const menu = $('topbar-menu');
+  const closeMenu = () => { if (menu) { menu.hidden = true; menuBtn && menuBtn.setAttribute('aria-expanded', 'false'); } };
+  const openMenu = () => { if (menu) { menu.hidden = false; menuBtn && menuBtn.setAttribute('aria-expanded', 'true'); } };
+  if (menuBtn && menu) {
+    menuBtn.addEventListener('click', (e) => { e.stopPropagation(); menu.hidden ? openMenu() : closeMenu(); });
+    menu.addEventListener('click', (e) => {
+      const item = e.target.closest('button, a');
+      if (item) closeMenu();
+    });
+    document.addEventListener('click', (e) => { if (!menu.hidden && !e.target.closest('.menu-wrap')) closeMenu(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeMenu(); });
   }
 
   window.addEventListener('resize', () => {
