@@ -434,11 +434,42 @@ body {
   overflow: hidden;
   background: #0a0d11;
 }
+
+.graph-controls {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 10;
+}
+.graph-ctrl-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  padding: 0;
+  border-radius: 10px;
+  background: rgba(23, 28, 34, 0.94);
+  border: 1px solid var(--line-strong);
+  color: #eef5fb;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+  font-size: 18px;
+}
+.graph-ctrl-btn:hover { background: rgba(35, 43, 52, 0.98); border-color: #567088; }
+#btn-fit {
+  width: 44px;
+  font-size: 11px;
+  font-family: var(--mono);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
 #dag-canvas {
   display: block;
   width: 100%;
   height: 100%;
   cursor: grab;
+  touch-action: none;
 }
 #dag-canvas:active { cursor: grabbing; }
 .canvas-empty {

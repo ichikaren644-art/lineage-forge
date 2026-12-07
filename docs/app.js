@@ -732,9 +732,31 @@ function bindCanvasEvents() {
     draw();
   }, { passive: false });
 
-  // touch support (basic pan)
+  // touch support (pan + pinch zoom)
   let touchStart = null;
+  let pinchStart = null;
+  const touchDist = (ts) => {
+    const dx = ts[0].clientX - ts[1].clientX;
+    const dy = ts[0].clientY - ts[1].clientY;
+    return Math.hypot(dx, dy);
+  };
+  const touchMid = (ts, rect) => ({
+    x: ((ts[0].clientX + ts[1].clientX) / 2) - rect.left,
+    y: ((ts[0].clientY + ts[1].clientY) / 2) - rect.top,
+  });
   canvas.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 2) {
+      const rect = canvas.getBoundingClientRect();
+      pinchStart = {
+        dist: touchDist(e.touches),
+        k: state.transform.k,
+        tx: state.transform.x,
+        ty: state.transform.y,
+        mid: touchMid(e.touches, rect),
+      };
+      touchStart = null;
+      return;
+    }
     if (e.touches.length !== 1) return;
     const t = e.touches[0];
     const rect = canvas.getBoundingClientRect();
@@ -752,13 +774,34 @@ function bindCanvasEvents() {
     }
   }, { passive: true });
   canvas.addEventListener('touchmove', (e) => {
+    if (e.touches.length === 2 && pinchStart) {
+      e.preventDefault();
+      const rect = canvas.getBoundingClientRect();
+      const dist = touchDist(e.touches);
+      const ratio = dist / (pinchStart.dist || dist);
+      const newK = Math.min(2.5, Math.max(0.25, pinchStart.k * ratio));
+      const mid = touchMid(e.touches, rect);
+      // keep world point under pinch midpoint stable
+      const worldBefore = {
+        x: (pinchStart.mid.x - pinchStart.tx) / pinchStart.k,
+        y: (pinchStart.mid.y - pinchStart.ty) / pinchStart.k,
+      };
+      state.transform.k = newK;
+      state.transform.x = mid.x - worldBefore.x * newK;
+      state.transform.y = mid.y - worldBefore.y * newK;
+      draw();
+      return;
+    }
     if (!touchStart || e.touches.length !== 1) return;
     const t = e.touches[0];
     state.transform.x = touchStart.tx + (t.clientX - touchStart.x);
     state.transform.y = touchStart.ty + (t.clientY - touchStart.y);
     draw();
-  }, { passive: true });
-  canvas.addEventListener('touchend', () => { touchStart = null; });
+  }, { passive: false });
+  canvas.addEventListener('touchend', (e) => {
+    if (e.touches.length < 2) pinchStart = null;
+    if (e.touches.length === 0) touchStart = null;
+  });
 }
 
 function zoom(delta) {
@@ -775,6 +818,42 @@ function zoom(delta) {
 
 function resetView() {
   state.transform = { x: 40, y: 40, k: 1 };
+  draw();
+}
+
+function fitView() {
+  const a = getAnalysis();
+  if (!a || !a.graph || a.graph.nodes.length === 0 || state.nodeLayout.size === 0) {
+    resetView();
+    return;
+  }
+  const rect = canvas.getBoundingClientRect();
+  const W = rect.width;
+  const H = rect.height;
+  if (W <= 0 || H <= 0) return;
+
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  for (const nl of state.nodeLayout.values()) {
+    minX = Math.min(minX, nl.x);
+    minY = Math.min(minY, nl.y);
+    maxX = Math.max(maxX, nl.x + nl.w);
+    maxY = Math.max(maxY, nl.y + nl.h);
+  }
+  if (!isFinite(minX)) { resetView(); return; }
+
+  const pad = 40;
+  const gw = Math.max(1, maxX - minX);
+  const gh = Math.max(1, maxY - minY);
+  const availW = Math.max(80, W - pad * 2);
+  const availH = Math.max(80, H - pad * 2);
+  let k = Math.min(availW / gw, availH / gh);
+  k = Math.min(1.4, Math.max(0.25, k));
+
+  const contentW = gw * k;
+  const contentH = gh * k;
+  state.transform.k = k;
+  state.transform.x = (W - contentW) / 2 - minX * k;
+  state.transform.y = (H - contentH) / 2 - minY * k;
   draw();
 }
 
@@ -1035,6 +1114,10 @@ function renderAll() {
   const hasGraph = a && a.graph && a.graph.nodes && a.graph.nodes.length > 0;
   $('canvas-empty').style.display = hasGraph ? 'none' : 'flex';
   draw();
+  if (hasGraph) {
+    // Auto-fit after layout so all stages are visible on first render.
+    requestAnimationFrame(() => fitView());
+  }
 }
 
 async function loadSampleFiles() {
@@ -1130,6 +1213,8 @@ function bindUI() {
   $('btn-zoom-in').addEventListener('click', () => zoom(1.15));
   $('btn-zoom-out').addEventListener('click', () => zoom(0.87));
   $('btn-zoom-reset').addEventListener('click', resetView);
+  const fitBtn = $('btn-fit');
+  if (fitBtn) fitBtn.addEventListener('click', fitView);
 
   $('toggle-cycle').addEventListener('change', async () => {
     // if samples are loaded, reload to reflect toggle

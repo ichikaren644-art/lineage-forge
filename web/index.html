@@ -56,15 +56,16 @@
               <span class="legend-item"><span class="swatch swatch-down"></span>Downstream</span>
               <span class="legend-item"><span class="swatch swatch-cycle"></span>Cycle</span>
             </div>
-            <div class="zoom-controls">
-              <button class="btn btn-icon" id="btn-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
-              <button class="btn btn-icon" id="btn-zoom-reset" title="Reset view" aria-label="Reset view">⟲</button>
-              <button class="btn btn-icon" id="btn-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
-            </div>
           </div>
         </div>
         <div class="canvas-wrap" id="canvas-wrap">
           <canvas id="dag-canvas"></canvas>
+          <div class="graph-controls" aria-label="Graph view controls">
+            <button class="btn btn-icon graph-ctrl-btn" id="btn-fit" title="Fit graph to view" aria-label="Fit graph to view">Fit</button>
+            <button class="btn btn-icon graph-ctrl-btn" id="btn-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+            <button class="btn btn-icon graph-ctrl-btn" id="btn-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+            <button class="btn btn-icon graph-ctrl-btn" id="btn-zoom-reset" title="Reset view" aria-label="Reset view">⟲</button>
+          </div>
           <div class="canvas-empty" id="canvas-empty">
             <div class="canvas-empty-inner">
               <div class="canvas-empty-title">No graph yet</div>
@@ -269,6 +270,6 @@
     </footer>
   </div>
 
-  <script type="module" src="./app.js?v=11"></script>
+  <script type="module" src="./app.js?v=12"></script>
 </body>
 </html>
