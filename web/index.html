@@ -120,11 +120,16 @@
         <div class="panel-section">
           <div class="section-head row">
             <h3>Files</h3>
-            <span class="count-badge" id="file-count">0</span>
+            <button class="count-badge files-toggle" id="files-toggle" type="button" aria-expanded="false" aria-controls="file-list-wrap" title="Show loaded files">
+              <span id="file-count">0 files</span>
+              <span class="files-toggle-caret" id="files-toggle-caret" aria-hidden="true">▸</span>
+            </button>
           </div>
-          <ul class="file-list" id="file-list">
-            <li class="file-list-empty" id="file-list-empty">No files loaded yet.</li>
-          </ul>
+          <div class="file-list-wrap" id="file-list-wrap" hidden>
+            <ul class="file-list" id="file-list">
+              <li class="file-list-empty" id="file-list-empty">No files loaded yet.</li>
+            </ul>
+          </div>
         </div>
 
         <div class="panel-section">
@@ -262,6 +267,6 @@
     </footer>
   </div>
 
-  <script type="module" src="./app.js?v=9"></script>
+  <script type="module" src="./app.js?v=10"></script>
 </body>
 </html>

@@ -11,6 +11,7 @@ const state = {
   nodeLayout: new Map(), // id -> {x,y,w,h,stage}
   edgeLayout: [],
   wasmReady: false,
+  filesExpanded: false,
 };
 
 const $ = (id) => document.getElementById(id);
@@ -106,14 +107,26 @@ function showFatal(msg) {
 function refreshFileList() {
   const list = $('file-list');
   const countEl = $('file-count');
+  const toggle = $('files-toggle');
+  const caret = $('files-toggle-caret');
+  const wrap = $('file-list-wrap');
   list.innerHTML = '';
-  if (state.files.length === 0) {
+  const n = state.files.length;
+  const label = n === 1 ? '1 file' : `${n} files`;
+  if (countEl) countEl.textContent = label;
+  if (toggle) {
+    toggle.setAttribute('aria-expanded', state.filesExpanded ? 'true' : 'false');
+    toggle.title = state.filesExpanded ? 'Hide loaded files' : 'Show loaded files';
+  }
+  if (caret) caret.textContent = state.filesExpanded ? '▾' : '▸';
+  if (wrap) wrap.hidden = !state.filesExpanded;
+
+  if (n === 0) {
     const li = document.createElement('li');
     li.className = 'file-list-empty';
     li.id = 'file-list-empty';
     li.textContent = 'No files loaded yet.';
     list.appendChild(li);
-    if (countEl) countEl.textContent = '0';
     return;
   }
   for (const f of state.files) {
@@ -131,7 +144,6 @@ function refreshFileList() {
       </div>`;
     list.appendChild(li);
   }
-  if (countEl) countEl.textContent = String(state.files.length);
 }
 
 function upsertFiles(newFiles) {
@@ -1118,6 +1130,14 @@ function bindUI() {
     const btn = e.target.closest('[data-remove]');
     if (btn) removeFile(btn.getAttribute('data-remove'));
   });
+
+  const filesToggle = $('files-toggle');
+  if (filesToggle) {
+    filesToggle.addEventListener('click', () => {
+      state.filesExpanded = !state.filesExpanded;
+      refreshFileList();
+    });
+  }
 
   window.addEventListener('resize', () => {
     // debounce lightly

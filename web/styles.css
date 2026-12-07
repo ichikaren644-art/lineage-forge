@@ -229,6 +229,18 @@ body {
   text-align: center;
 }
 .muted-badge { background: #1a2028; color: var(--text-muted); border-color: #2a3440; }
+
+.files-toggle {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+}
+.files-toggle:hover { filter: brightness(1.15); }
+.files-toggle:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
+.files-toggle-caret { font-size: 11px; line-height: 1; color: var(--text-muted); }
+.file-list-wrap[hidden] { display: none !important; }
 /* Dropzone */
 .dropzone {
   border: 1px dashed #3a4a5a;
