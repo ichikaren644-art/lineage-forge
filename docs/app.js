@@ -1101,6 +1101,8 @@ function bindUI() {
 
   $('btn-sample').addEventListener('click', loadSampleFiles);
   $('btn-sample-2').addEventListener('click', loadSampleFiles);
+  const pickBtn = $('btn-pick-files');
+  if (pickBtn) pickBtn.addEventListener('click', () => fi.click());
   $('btn-reset').addEventListener('click', clearWorkspace);
   $('btn-zoom-in').addEventListener('click', () => zoom(1.15));
   $('btn-zoom-out').addEventListener('click', () => zoom(0.87));

@@ -84,7 +84,7 @@
         <div class="panel-section">
           <div class="section-head">
             <h2>Workspace</h2>
-            <p class="muted">Drop <span class="mono">.sql</span> and <span class="mono">.csv</span> files. Everything runs locally in your browser.</p>
+            <p class="muted">Add <span class="mono">.sql</span> and <span class="mono">.csv</span> files. Everything runs locally in your browser.</p>
           </div>
 
           <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Drop SQL or CSV files here">
@@ -94,6 +94,14 @@
             <div class="dropzone-main">Drop files here</div>
             <div class="dropzone-sub">or click to pick <span class="mono">.sql / .csv</span></div>
             <input type="file" id="file-input" multiple accept=".sql,.csv,.SQL,.CSV,text/plain,text/csv" hidden />
+          </div>
+
+          <div class="mobile-pick" id="mobile-pick">
+            <button class="btn btn-primary mobile-pick-btn" id="btn-pick-files" type="button">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="vertical-align:-2px"><path d="M12 3v12m0 0l4-4m-4 4L8 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M4 17v1a2 2 0 002 2h12a2 2 0 002-2v-1" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+              Pick .sql or .csv files
+            </button>
+            <p class="muted small mobile-pick-note">Runs locally in your browser. No upload.</p>
           </div>
 
           <div class="btn-row">
@@ -254,6 +262,6 @@
     </footer>
   </div>
 
-  <script type="module" src="./app.js?v=8"></script>
+  <script type="module" src="./app.js?v=9"></script>
 </body>
 </html>
